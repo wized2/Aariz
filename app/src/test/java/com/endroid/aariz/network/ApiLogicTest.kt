@@ -55,4 +55,22 @@ class ApiLogicTest {
         val (prompt, _) = ApiLogic.parseImageUrl(ApiLogic.imageUrl("سیب کا باغ"))!!
         assertEquals("سیب کا باغ", prompt)
     }
+
+    @Test
+    fun greetingsAndSmallTalkDoNotSearch() {
+        listOf("hi", "Hi!", "hello", "hey there", "Hello Aariz", "thanks", "thank you!", "ok", "😀", "  ", "2+2", "12 * (3 + 4)", "good morning", "salam", "bye")
+            .forEach { assertFalse("should not search: '$it'", ApiLogic.shouldSearch(it)) }
+    }
+
+    @Test
+    fun realQuestionsStillSearch() {
+        listOf("who is Imran Khan", "population of Lahore", "what is the capital of France?", "hi, who won the 2022 world cup", "Python", "latest iPhone")
+            .forEach { assertTrue("should search: '$it'", ApiLogic.shouldSearch(it)) }
+    }
+
+    @Test
+    fun systemPromptTellsModelNotToSearchSmallTalk() {
+        val p = ApiLogic.systemPrompt("2026-11-28")
+        assertTrue(p.contains("Never search for greetings"))
+    }
 }
