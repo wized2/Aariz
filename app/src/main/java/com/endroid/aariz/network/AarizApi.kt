@@ -41,7 +41,7 @@ object AarizApi {
                 .put("system", system)
                 .put("system_instruction", system)
                 .put("instructions", system)
-                .put("web_search", webSearch)
+                .put("web_search", webSearch && ApiLogic.shouldSearch(prompt))
                 .put("history", hist)
                 .put("feature", "")
                 .put("mode", "")

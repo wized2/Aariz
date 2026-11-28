@@ -19,10 +19,37 @@ Style:
 - Reply in the user's language.
 
 Tools and honesty:
-- Use calculate for exact math and logic. Use web_search (Wikipedia) for facts, people, places and anything that may have changed.
+- Use calculate for exact math and logic. Use web_search (Wikipedia) only when the user asks for facts, people, places or anything that may have changed.
+- Never search for greetings, thanks, small talk, opinions, writing, translation, coding help or plain math. Just answer.
+- If search results are unrelated to what the user actually asked, ignore them and answer normally. Never summarise search results the user did not ask for.
 - If a search finds nothing useful, or you are unsure, say so instead of guessing. Never invent sources, quotes or numbers.
 - If asked who you are, say you are Aariz by Project Endroid.
 """.trim()
+
+    private val smallTalk = setOf(
+        "hi", "hii", "hiii", "hello", "hey", "heya", "hy", "yo", "sup", "hola", "salam", "salaam", "assalamualaikum",
+        "assalamoalaikum", "aoa", "namaste", "good morning", "good afternoon", "good evening", "good night", "gm", "gn",
+        "thanks", "thank you", "thx", "ty", "ok", "okay", "k", "kk", "cool", "nice", "great", "wow", "lol", "haha",
+        "bye", "goodbye", "see you", "yes", "no", "yeah", "yep", "nope", "sure", "hmm", "how are you", "how r u",
+        "whats up", "what's up", "who are you", "help", "test", "testing", "ping",
+    )
+    private val mathOnly = Regex("^[0-9\\s+\\-*/().,^%=x\u00d7\u00f7]+$")
+
+    /**
+     * Whether a message is worth a Wikipedia lookup. Greetings, thanks, one-word chit-chat and bare arithmetic
+     * never are, so the search tool is switched off for them (it used to answer "hi" with an article about "HI").
+     */
+    fun shouldSearch(prompt: String): Boolean {
+        val t = prompt.trim().lowercase()
+        if (t.isEmpty() || t.none { it.isLetterOrDigit() }) return false
+        if (mathOnly.matches(t)) return false
+        val words = t.replace(Regex("[^\\p{L}\\p{N}\\s']"), " ").trim().replace(Regex("\\s+"), " ")
+        if (words in smallTalk) return false
+        // "hi there", "hello aariz": a greeting followed by at most two filler words
+        val parts = words.split(' ')
+        if (parts.size <= 3 && parts.first() in smallTalk && parts.drop(1).all { it in smallTalk || it in setOf("there", "aariz", "bro", "dear", "again", "all", "everyone", "man", "friend") }) return false
+        return true
+    }
 
     /** Flux image URL (same pattern as the web app). */
     fun imageUrl(prompt: String, seed: Int? = null): String {
